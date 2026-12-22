@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>센텀 구내식당 식단표</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F3F4F6;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #000000;
+  --on-key: #FFFFFF;
+  --green: #16794B;
+  --green-bg: #EAF6EF;
+  --amber: #9A5B00;
+  --amber-bg: #FFF5E6;
+  --red: #B42318;
+  --red-bg: #FEECEB;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .07);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --green: #6BD69E;
+    --green-bg: rgb(107 214 158 / .14);
+    --amber: #F5BA62;
+    --amber-bg: rgb(245 186 98 / .14);
+    --red: #F9867E;
+    --red-bg: rgb(249 134 126 / .14);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+}
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.meta {
+  font-size: 13px;
+  color: var(--quiet);
+}
+.day-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.day-strip::-webkit-scrollbar { display: none; }
+.day-btn {
+  appearance: none;
+  border: 0;
+  background: var(--card);
+  color: var(--text);
+  border-radius: 16px;
+  min-width: 68px;
+  min-height: 58px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font: inherit;
+  cursor: pointer;
+  flex: 1 0 68px;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+.day-btn:active { transform: scale(.97); }
+.day-btn .dow { font-size: 14px; font-weight: 700; }
+.day-btn .date { font-size: 12px; color: var(--quiet); }
+.day-btn.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.day-btn.active .date { color: var(--on-key); opacity: .78; }
+.day-btn.holiday .dow { color: var(--red); }
+.day-btn.active.holiday .dow { color: var(--on-key); }
+
+.filter-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 16px;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+.chip {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--quiet);
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.chip:active { transform: scale(.97); }
+.chip.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.holiday-banner {
+  background: var(--red-bg);
+  color: var(--red);
+  border-radius: 20px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.holiday-banner strong { display: block; font-size: 16px; margin-bottom: 4px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.name-block { min-width: 0; }
+.r-name {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin: 0 0 3px;
+}
+.r-sub {
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.35;
+}
+.fav-btn {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--quiet);
+  border-radius: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 120ms ease-out;
+}
+.fav-btn:active { transform: scale(.94); }
+.fav-btn.on {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text);
+}
+.tag.good {
+  background: var(--green-bg);
+  color: var(--green);
+}
+.tag.warn {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+.tag.bad {
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.menu-box {
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.menu-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--quiet);
+}
+.menu-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.menu-list li {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.menu-list li.main {
+  font-weight: 700;
+}
+.menu-empty {
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.5;
+  margin: 0;
+}
+.dinner-block {
+  border-top: 1px dashed var(--faint);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dinner-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--quiet);
+}
+.extra-line {
+  font-size: 12px;
+  color: var(--quiet);
+  line-height: 1.45;
+  margin: 0;
+}
+.source-line {
+  font-size: 12px;
+  color: var(--faint);
+  line-height: 1.45;
+  margin: 0;
+}
+.perk {
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 2px;
+}
+.btn-link {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  transition: transform 120ms ease-out;
+}
+.btn-link:active { transform: scale(.97); }
+.btn-link.primary {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.footer-card {
+  margin-top: 16px;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.footer-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.5;
+}
+.footer-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.footer-actions .btn-link {
+  flex: 1 1 180px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="title-row">
+      <h1>센텀 구내식당 식단표</h1>
+      <span class="meta">12.21(월) ~ 12.25(금) · 2026-12-22 12:00 수집</span>
+    </div>
+    <div class="meta">날짜를 눌러 요일별 식단을 비교하고, 자주 가는 곳은 찜해 두세요.</div>
+  </header>
+
+  <nav class="day-strip" id="dayStrip" aria-label="요일 선택"></nav>
+
+  <div class="filter-row" id="filterRow" role="tablist" aria-label="정렬 및 필터">
+    <button class="chip active" data-filter="default">추천·거리 순</button>
+    <button class="chip" data-filter="price">가격 낮은 순</button>
+    <button class="chip" data-filter="text">텍스트 식단만</button>
+    <button class="chip" data-filter="fav">찜한 곳</button>
+  </div>
+
+  <div id="holidayBox"></div>
+  <main class="grid" id="grid"></main>
+
+  <section class="footer-card">
+    <p>
+      <strong>확인 범위 안내</strong> · 영상산업센터·파티박스는 공식 주간 식단표(12/21~12/25), 해운대밥상·슈마우스·삼촌밥차·정담은 12/21~12/22 공식 게시분만 반영했습니다. 다와푸드 2곳은 적용일이 표기되지 않은 집계 식단입니다. KNN타워 구내식당은 식단·가격이 공개되지 않았고, 영화의전당은 공식 편의시설에 구내식당이 없습니다. 당일 메뉴·가격·휴무는 현장 공지가 우선입니다.
+    </p>
+    <div class="footer-actions">
+      <a class="btn-link" href="https://centumlc.com/" target="_blank" rel="noopener">centumlc.com 전체 보기</a>
+      <a class="btn-link primary" href="https://centumlc.com/" target="_blank" rel="noopener">실시간 식단 확인</a>
+    </div>
+  </section>
+</div>
+
+<script>
+const DAYS = [
+  { key: "mon", dow: "월", date: "12/21", label: "12월 21일 (월)" },
+  { key: "tue", dow: "화", date: "12/22", label: "12월 22일 (화)", today: true },
+  { key: "wed", dow: "수", date: "12/23", label: "12월 23일 (수)" },
+  { key: "thu", dow: "목", date: "12/24", label: "12월 24일 (목)" },
+  { key: "fri", dow: "금", date: "12/25", label: "12월 25일 (금)", holiday: "크리스마스 (공휴일)" }
+];
+
+const SKYBIZ_MAP = "https://map.kakao.com/link/by/walk/%EC%B6%9C%EB%B0%9C,35.1725,129.1313/%EB%8F%84%EC%B0%A9,35.1751629116698,129.124506074509";
+
+const RESTAURANTS = [
+  {
+    id: "dawafood-centum",
+    name: "다와푸드 센텀점",
+    building: "에이스하이테크21 · 지하 1층",
+    address: "부산 해운대구 센텀중앙로 48",
+    price: 6500,
+    priceLabel: "6,500원",
+    hours: "11:00–14:20",
+    walkMin: 4,
+    walkLabel: "도보 4분",
+    status: { text: "적용일 미표기", cls: "warn" },
+    source: "센텀런치(centumlc.com) 주간 표 · 12/22 10:00 갱신 · 적용 날짜는 표기 없음",
+    perk: "디스펜서 탄산음료 무료 · 가장 늦게까지 영업",
+    note: "이번 주 표는 있으나 적용 날짜가 표기되지 않은 집계 식단입니다. 현장 게시판 확인 권장.",
+    lastConfirmed: "12/22 수집",
+    menuUrl: "https://centumlc.com/",
+    menuLabel: "공식 식단",
+    mapUrl: "https://map.kakao.com/link/by/walk/%EC%B6%9C%EB%B0%9C,35.1725,129.1313/%EB%8F%84%EC%B0%A9,35.1730246551157,129.129851618128",
+    dayNotes: { fri: "12/25 크리스마스 — 휴무 여부 미확인" },
+    menus: {
+      mon: [
+        { t: "순두부찌개", m: true }, { t: "굴소스돈불고기", m: true }, { t: "야채비빔만두", m: false },
+        { t: "줄줄이비엔나야채볶음", m: false }, { t: "도토리묵/양념장", m: false },
+        { t: "백미밥", m: false }, { t: "나물", m: false }, { t: "김장김치", m: false },
+        { t: "야채샐러드", m: false }, { t: "탄산음료", m: false }
+      ],
+      tue: [
+        { t: "시락국", m: true }, { t: "단호박찜닭", m: true }, { t: "생선까스", m: true },
+        { t: "고추장감자조림", m: false }, { t: "양념깻잎지", m: false },
+        { t: "백미밥", m: false }, { t: "나물", m: false }, { t: "김장김치", m: false },
+        { t: "야채샐러드", m: false }, { t: "탄산음료", m: false }
+      ],
+      wed: [
+        { t: "소고기육개장", m: true }, { t: "파채돈불고기", m: true }, { t: "한식잡채", m: false },
+        { t: "연근조림", m: false }, { t: "양배추/다시마쌈", m: false },
+        { t: "백미밥", m: false }, { t: "나물", m: false }, { t: "김장김치", m: false },
+        { t: "야채샐러드", m: false }, { t: "탄산음료", m: false }
+      ],
+      thu: [
+        { t: "감자된장국", m: true }, { t: "훈제오리숙주볶음", m: true }, { t: "비빔쫄면", m: false },
+        { t: "간장멸치볶음", m: false }, { t: "모듬피클지", m: false },
+        { t: "백미밥", m: false }, { t: "나물", m: false }, { t: "김장김치", m: false },
+        { t: "야채샐러드", m: false }, { t: "탄산음료", m: false }
+      ],
+      fri: null
+    }
+  },
+  {
+    id: "partybox",
+    name: "파티박스",
+    building: "동서대 센텀캠퍼스 · 지하 1층",
+    address: "부산 해운대구 센텀동로 55",
+    price: 7000,
+    priceLabel: "7,000원",
+    hours: "11:00–13:30 (월~금)",
+    walkMin: 8,
+    walkLabel: "도보 8분",
+    status: { text: "주간 5일 확인", cls: "good" },
+    source: "카카오채널 파티박스 '12월 넷째주 메뉴입니다' (12/20 게시) · 적용 12/21~12/25",
+    perk: "외부인 이용 가능 명시 · 토요일 영업 · 계란후라이·한강라면 셀프",
+    note: "공식 게시 이미지의 주간표를 그대로 옮겼습니다.",
+    lastConfirmed: "12/20 게시",
+    menuUrl: "https://pf.kakao.com/_DCpLK/115660895",
+    menuLabel: "공식 식단",
+    mapUrl: "https://map.kakao.com/link/by/walk/%EC%B6%9C%EB%B0%9C,35.1725,129.1313/%EB%8F%84%EC%B0%A9,35.1731656,129.12766",
+    dayNotes: { fri: "12/25 크리스마스 휴무" },
+    menus: {
+      mon: [
+        { t: "곤드레밥 / 흑미밥", m: false }, { t: "시원한 어묵국", m: true }, { t: "콩나물 제육볶음", m: true },
+        { t: "사천 짜장면", m: true }, { t: "해물가스 / 타르소스", m: false }, { t: "배추김치", m: false },
+        { t: "밑반찬 3종류", m: false }, { t: "모듬쌈채", m: false }, { t: "커피믹스", m: false },
+        { t: "계란후라이 한강라면", m: false }
+      ],
+      tue: [
+        { t: "톳나물밥 / 흑미밥", m: false }, { t: "콩나물 해장국", m: true }, { t: "감자 닭볶음탕", m: true },
+        { t: "야채 만두무침", m: false }, { t: "상하이 파스타", m: true }, { t: "배추김치", m: false },
+        { t: "밑반찬 3종류", m: false }, { t: "치커리 그린샐러드", m: false }, { t: "커피믹스", m: false },
+        { t: "계란후라이 한강라면", m: false }
+      ],
+      wed: [
+        { t: "영양콩밥 / 흑미밥", m: false }, { t: "김치 부대찌개", m: true }, { t: "중화탕수육", m: true },
+        { t: "계란장조림", m: false }, { t: "골뱅이 비빔국수", m: false }, { t: "배추김치", m: false },
+        { t: "밑반찬 3종류", m: false }, { t: "푸실리 샐러드", m: false }, { t: "커피믹스", m: false },
+        { t: "계란후라이 한강라면", m: false }
+      ],
+      thu: [
+        { t: "백미밥 / 흑미밥", m: false }, { t: "미소장국", m: true }, { t: "파채 치킨후라이", m: true },
+        { t: "햄감자 짜글이", m: true }, { t: "궁중식잡채", m: false }, { t: "배추김치", m: false },
+        { t: "밑반찬 3종류", m: false }, { t: "브로콜리 샐러드", m: false }, { t: "커피믹스", m: false },
+        { t: "계란후라이 한강라면", m: false }
+      ],
+      fri: null
+    }
+  },
+  {
+    id: "film-center",
+    name: "영상산업센터 구내식당",
+    building: "부산 영상산업센터 · 4층",
+    address: "부산 해운대구 센텀서로 39",
+    price: 6500,
+    priceLabel: "6,500원 · 석식 5,000원",
+    hours: "11:30–13:30 / 17:00–19:00",
+    walkMin: 10,
+    walkLabel: "도보 10분",
+    status: { text: "주간 5일 확인", cls: "good" },
+    source: "bvic.kr '12월 4주 식단표' 공지 (2026-12-18 게시) · 적용 12/21~12/25",
+    perk: "셀프라면 4종·숭늉·비빔코너·도시락김 무료 · 무인 식권발매기 · 간편식 A+B",
+    extra: "중식: 숭늉·비빔코너·도시락김·셀프라면 4종 포함 / 석식: 비빔코너·셀프라면 3종 포함 / 간편식: A(샌드위치·햄버거·선식 중 1) + B(견과류·구운란·시리얼바·바나나·두유·우유·음료 중 2)",
+    note: "공식 주간 식단표 이미지 원문을 옮겼습니다.",
+    lastConfirmed: "12/18 게시",
+    menuUrl: "https://www.bvic.kr/bvic/bbs/BBSCMML.do?_menuNo=36&bbs_id=NT_BBS_0500",
+    menuLabel: "공식 식단",
+    mapUrl: "https://map.kakao.com/link/by/walk/%EC%B6%9C%EB%B0%9C,35.1725,129.1313/%EB%8F%84%EC%B0%A9,35.1722863957186,129.126629137954",
+    dayNotes: { fri: "12/25 크리스마스 휴무 (HAPPY CHRISTMAS)" },
+    menus: {
+      mon: [
+        { t: "새알심미역국", m: true }, { t: "언양식불고기구이&파채무침", m: true }, { t: "순두부짜글이", m: false },
+        { t: "들깨묵은지무침", m: false }, { t: "백미밥/잡곡밥", m: false }, { t: "배추김치/깍두기", m: false },
+        { t: "그린샐러드&참깨D", m: false }
+      ],
+      tue: [
+        { t: "김치어묵잔치국수", m: true }, { t: "멘치까스&스리라차마요S", m: true }, { t: "후리가케밥", m: false },
+        { t: "단무지", m: false }, { t: "배추김치/깍두기", m: false }, { t: "동지팥빵", m: false },
+        { t: "그린샐러드&유자D", m: false }
+      ],
+      wed: [
+        { t: "콩가루배추국", m: true }, { t: "미나리제육볶음", m: true }, { t: "햄감자채볶음", m: false },
+        { t: "물파래무침", m: false }, { t: "백미밥/잡곡밥", m: false }, { t: "배추김치/깍두기", m: false },
+        { t: "그린샐러드&오리엔탈D", m: false }
+      ],
+      thu: [
+        { t: "깍두기볶음밥", m: true }, { t: "수제불고기햄버거", m: true }, { t: "팽이버섯장국", m: false },
+        { t: "후렌치후라이&케첩", m: false }, { t: "봄동시저샐러드", m: false }, { t: "배추김치/깍두기", m: false },
+        { t: "그린샐러드&허니자몽D", m: false }
+      ],
+      fri: null
+    },
+    dinner: {
+      mon: [
+        { t: "치킨까스&머스타드S", m: true }, { t: "얼큰콩나물국", m: true }, { t: "백미밥", m: false },
+        { t: "양념깻잎지", m: false }, { t: "배추김치", m: false }
+      ],
+      tue: [
+        { t: "오징어짬뽕탕&당면사리", m: true }, { t: "중화군만두&초간장", m: true }, { t: "백미밥", m: false },
+        { t: "오복지무침", m: false }, { t: "배추김치", m: false }
+      ],
+      wed: [
+        { t: "장칼국수", m: true }, { t: "미니돈까스", m: true }, { t: "백미밥", m: false },
+        { t: "오이지무침", m: false }, { t: "배추김치", m: false }
+      ],
+      thu: null,
+      fri: null
+    },
+    dinnerNotes: { thu: "석식 운영 없음", fri: "휴무" }
+  },
+  {
+    id: "dawafood-qubie",
+    name: "다와푸드 큐비e센텀점",
+    building: "큐비e센텀 · 지하 1층",
+    address: "부산 해운대구 센텀중앙로 79",
+    price: 7000,
+    priceLabel: "7,000원",
+    hours: "11:00–14:00",
+    walkMin: 10,
+    walkLabel: "도보 10분",
+    status: { text: "적용일 미표기", cls: "warn" },
+    source: "센텀런치(centumlc.com) 주간 표 · 12/22 10:00 갱신 · 적용 날짜는 표기 없음",
+    perk: "탄산음료 4종 무료 · 7~8가지 반찬",
+    note: "이번 주 표는 있으나 적용 날짜가 표기되지 않은 집계 식단입니다. 현장 게시판 확인 권장.",
+    lastConfirmed: "12/22 수집",
+    menuUrl: "https://centumlc.com/",
+    menuLabel: "공식 식단",
+    mapUrl: "https://map.kakao.com/link/by/walk/%EC%B6%9C%EB%B0%9C,35.1725,129.1313/%EB%8F%84%EC%B0%A9,35.1740782852492,129.126513499207",
+    dayNotes: { fri: "12/25 크리스마스 — 휴무 여부 미확인" },
+    menus: {
+      mon: [
+        { t: "순두부찌개", m: true }, { t: "파채돈불고기", m: true }, { t: "야채춘권/양념소스", m: false },
+        { t: "김치말이비빔국수", m: false }, { t: "어묵야채볶음", m: false }, { t: "아삭고추무침", m: false },
+        { t: "흑미밥/백미밥", m: false }, { t: "나물", m: false }, { t: "김치", m: false },
+        { t: "야채샐러드", m: false }, { t: "탄산음료", m: false }
+      ],
+      tue: [
+        { t: "계란만둣국", m: true }, { t: "함박스테이크", m: true }, { t: "새우볶음밥", m: true },
+        { t: "자장면", m: false }, { t: "고추장명엽채조림", m: false }, { t: "단무지무침", m: false },
+        { t: "백미밥", m: false }, { t: "나물", m: false }, { t: "김치", m: false },
+        { t: "야채샐러드", m: false }, { t: "탄산음료", m: false }
+      ],
+      wed: [
+        { t: "온우동", m: true }, { t: "후라이드치킨", m: true }, { t: "감자강된장", m: false },
+        { t: "도토리묵무침", m: false }, { t: "다시마채무침", m: false }, { t: "고추지", m: false },
+        { t: "흑미밥/백미밥", m: false }, { t: "나물", m: false }, { t: "김치", m: false },
+        { t: "야채샐러드", m: false }, { t: "탄산음료", m: false }
+      ],
+      thu: [
+        { t: "어묵무우국", m: true }, { t: "마늘쫑돈불고기", m: true }, { t: "후르츠탕수육", m: true },
+        { t: "비빔쫄면", m: false }, { t: "양념깻잎지", m: false }, { t: "양배추/다시마쌈", m: false },
+        { t: "흑미밥/백미밥", m: false }, { t: "나물", m: false }, { t: "김치", m: false },
+        { t: "야채샐러드", m: false }, { t: "탄산음료", m: false }
+      ],
+      fri: null
+    }
+  },
+  {
+    id: "haeundae-babsang",
+    name: "해운대밥상 센텀점",
+    building: "벽산e센텀클래스원 · 지하 1층",
+    address: "부산 해운대구 센텀동로 99",
+    price: 7500,
+    priceLabel: "7,500원",
+    hours: "10:30–13:30 (평일)",
+    walkMin: 12,
+    walkLabel: "도보 12분",
+    status: { text: "12/21·12/22 확인", cls: "good" },
+    source: "네이버 플레이스 소식 (12/21·12/22 게시 · 당일 메뉴) · 12/23~ 미게시",
+    perk: "식권 10+1 이벤트(12/21~12/31: 10장→11장·30장→34장·50장→57장·100장→115장) · 건물 지하주차장 최초 30분 무료 · 주말·공휴일 휴무",
+    extra: "반찬: 김치·샐러드·조림·무침·나물 등 다양한 반찬 / 상시 코너: 비빔밥·컵라면·멸치국수",
+    note: "공식 플레이스 소식에 당일 메뉴만 게시됩니다.",
+    lastConfirmed: "12/22 게시",
+    menuUrl: "https://pcmap.place.naver.com/restaurant/3340010367/feed",
+    menuLabel: "공식 소식",
+    mapUrl: "https://map.kakao.com/link/by/walk/%EC%B6%9C%EB%B0%9C,35.1725,129.1313/%EB%8F%84%EC%B0%A9,35.1761561548515,129.12584611422",
+    menus: {
+      mon: [
+        { t: "한우 소고기 무국", m: true }, { t: "간장돼지불고기", m: true }, { t: "두부조림", m: true },
+        { t: "케이준샐러드", m: false }, { t: "달달 샤인머스켓", m: false },
+        { t: "식혜·제주 감귤 오렌지주스·서귀포 귤·귤", m: false }
+      ],
+      tue: [
+        { t: "한우 소고기 미역국", m: true }, { t: "궁중식 불고기맛 너비아니", m: true }, { t: "새우튀김부추전", m: true },
+        { t: "모닝빵 & 딸기잼", m: false },
+        { t: "식혜·제주 감귤 오렌지주스·서귀포 귤·귤", m: false }
+      ],
+      wed: null,
+      thu: null,
+      fri: null
+    }
+  },
+  {
+    id: "schmaus",
+    name: "슈마우스만찬센텀점",
+    building: "센텀스카이비즈 · 지하 1층",
+    address: "부산 해운대구 센텀중앙로 97",
+    price: 7500,
+    priceLabel: "7,500원",
+    hours: "11:00–14:00",
+    walkMin: 14,
+    walkLabel: "도보 14분",
+    status: { text: "12/21·12/22 확인", cls: "good" },
+    source: "카카오채널 일일 칠판 메뉴 사진 (12/21·12/22 게시) · 12/23~ 미게시",
+    perk: "계란후라이·보리차 무료 · 식권 10+1",
+    note: "카카오채널에 하루 단위 칠판 사진만 올라옵니다.",
+    lastConfirmed: "12/22 게시",
+    menuUrl: "https://pf.kakao.com/_CiVis",
+    menuLabel: "공식 채널",
+    mapUrl: SKYBIZ_MAP,
+    menus: {
+      mon: [
+        { t: "부추 계란국", m: true }, { t: "즉석 김치 두루치기", m: true }, { t: "중화 탕수육", m: true },
+        { t: "오뚜기 카레", m: false }, { t: "중화 짬뽕면", m: false }, { t: "키토 양념 무침", m: false },
+        { t: "견과류 콩조림", m: false }, { t: "백김치", m: false }, { t: "Self 계란후라이 송송", m: false }
+      ],
+      tue: [
+        { t: "얼갈이 시락국", m: true }, { t: "즉석 철판 꼬들살구이", m: true }, { t: "닭똥집 순대볶음", m: true },
+        { t: "불어묵 꽈리조림", m: false }, { t: "부대찌개 라면", m: false }, { t: "도토리묵 무침", m: false },
+        { t: "콩나물 / 김치 볶음", m: false }, { t: "배추김치", m: false }, { t: "Self 계란후라이 송송", m: false }
+      ],
+      wed: null,
+      thu: null,
+      fri: null
+    }
+  },
+  {
+    id: "samchon",
+    name: "삼촌밥차런치펍",
+    building: "센텀스카이비즈 · 지하 1층 (제이앤제이 스카이비즈점)",
+    address: "부산 해운대구 센텀중앙로 97",
+    price: 7500,
+    priceLabel: "7,500원",
+    hours: "11:00–14:00",
+    walkMin: 14,
+    walkLabel: "도보 14분",
+    status: { text: "12/21·12/22 확인", cls: "good" },
+    source: "인스타그램 @jnjskybiz 메뉴 이미지 (12/21 '한국인의 밥상'·12/22 '대학로 Special' 게시) · 본문 캡션은 로그인 벽",
+    perk: "매일·매주 다른 한 가지 다이닝 메뉴 (제이앤제이 스카이비즈점)",
+    note: "인스타그램 텍스트 이미지로 메뉴를 게시합니다. 개별 게시물의 본문·캡션은 로그인해야 보입니다.",
+    lastConfirmed: "12/22 게시",
+    menuUrl: "https://www.instagram.com/jnjskybiz/",
+    menuLabel: "공식 인스타",
+    mapUrl: SKYBIZ_MAP,
+    dayTitles: { mon: "한국인의 밥상", tue: "대학로 Special" },
+    menus: {
+      mon: [
+        { t: "제육볶음 & 상추쌈", m: true }, { t: "순댓국밥", m: true },
+        { t: "비프 오리엔탈냉채", m: false }, { t: "바질크림파스타", m: false }, { t: "야채비빔만두", m: false },
+        { t: "샐러드", m: false }, { t: "깍두기", m: false }, { t: "프레쉬양파", m: false }
+      ],
+      tue: [
+        { t: "시즈닝핫후라이드치킨", m: true }, { t: "신전국물밀떡볶이", m: true },
+        { t: "짜파게티 & 갓김치", m: false }, { t: "메추리알마요샐러드", m: false }, { t: "김치어묵탕", m: false },
+        { t: "양배추샐러드", m: false }, { t: "깍두기", m: false }
+      ],
+      wed: null,
+      thu: null,
+      fri: null
+    }
+  },
+  {
+    id: "jeongdam",
+    name: "정담식당",
+    building: "센텀스카이비즈 · 지하 1층",
+    address: "부산 해운대구 센텀중앙로 97",
+    price: 7500,
+    priceLabel: "7,500원",
+    hours: "11:00–14:00",
+    walkMin: 14,
+    walkLabel: "도보 14분",
+    status: { text: "12/21·12/22 확인", cls: "good" },
+    source: "카카오채널(12/22)·인스타그램 @jeongdam_241226(12/21·12/22) 일일 메뉴 이미지",
+    perk: "추가요금 없이 셀프 계란후라이·라면 · 저녁 18:00~21:00(11월 한정)",
+    note: "하루 단위 메뉴 이미지를 게시합니다.",
+    lastConfirmed: "12/22 게시",
+    menuUrl: "https://pf.kakao.com/_vKxgdn",
+    menuLabel: "공식 채널",
+    mapUrl: SKYBIZ_MAP,
+    menus: {
+      mon: [
+        { t: "철판 대패삼겹구이", m: true }, { t: "대패 & 비빔밀면", m: true },
+        { t: "교자 만두찜", m: false }, { t: "옛날 사라다 빵", m: false }, { t: "상추쌈 / 쌈장", m: false },
+        { t: "구운콩나물 / 고사리", m: false }, { t: "소고기 된장찌개", m: false }, { t: "서리태검은콩차", m: false },
+        { t: "다양한 셀프라면", m: false }, { t: "김치 / 깍두기", m: false }, { t: "계란후라이", m: false }
+      ],
+      tue: [
+        { t: "치즈치킨크림스튜 파스타", m: true }, { t: "김치제육두루치기", m: true },
+        { t: "정담김밥", m: false }, { t: "너비아니계란전", m: false }, { t: "도토리묵 & 맛간장", m: false },
+        { t: "지중해풍샐러드", m: false }, { t: "맑은콩나물국", m: false }, { t: "다양한 셀프라면", m: false },
+        { t: "김치 / 깍두기", m: false }, { t: "계란후라이·결명자차", m: false }
+      ],
+      wed: null,
+      thu: null,
+      fri: null
+    }
+  },
+  {
+    id: "knn-cafeteria",
+    name: "KNN타워 구내식당",
+    building: "KNN타워 · 지하 1층 104호 (그린테리아 KNN점 · 진스푸드)",
+    address: "부산 해운대구 센텀서로 30",
+    price: null,
+    priceLabel: "가격 미공개",
+    hours: "운영시간 미공개",
+    walkMin: 7,
+    walkLabel: "도보 7분",
+    status: { text: "식단 미공개", cls: "warn" },
+    source: "지도·상가정보(그린테리아 / 진스푸드·Jin's Food, 051-806-4306)에서 주소만 확인 · 공식 식단표·가격 비공개",
+    perk: "외부인 이용 가능(사용자 확인) · 한식뷔페 · 센텀서로 30 지하 1층 104호 · 051-806-4306",
+    note: "이번 주 식단표와 가격·운영시간이 공개돼 있지 않습니다. 방문 전 전화(051-806-4306)로 확인하는 편이 좋습니다.",
+    lastConfirmed: "공개 정보 없음",
+    menuUrl: "tel:051-806-4306",
+    menuLabel: "전화 문의",
+    mapUrl: "https://map.kakao.com/link/by/walk/%EC%B6%9C%EB%B0%9C,35.1725,129.1313/%EB%8F%84%EC%B0%A9,35.1720591571479,129.128432630796",
+    menus: null
+  },
+  {
+    id: "cinema-center",
+    name: "영화의전당 구내식당",
+    building: "영화의전당 (수영강변대로 120)",
+    address: "부산 해운대구 수영강변대로 120",
+    price: null,
+    priceLabel: "구내식당 없음",
+    hours: "—",
+    walkMin: 12,
+    walkLabel: "도보 12분",
+    status: { text: "구내식당 없음(확인)", cls: "bad" },
+    source: "영화의전당 공식 홈페이지 편의시설·임대현황(2025 하반기), 국제신문(2025-01-14), 나무위키",
+    perk: "공식 편의시설: 카페뤼미에르(시네마운틴 1층)·영화관매점(6층)·버커피(비프힐 1층). 과거 한식뷔페 식당120·도쿄120·그램마 모두 폐점(2023 철수), 비프힐 1층은 2025년부터 어린이 체험공간 '미래극장'",
+    note: "영화의전당 안에 운영 중인 구내식당이 확인되지 않습니다. 가장 가까운 실제 구내식당은 옆 건물 영상산업센터 4층(도보 10분)입니다.",
+    lastConfirmed: "확인 결과 구내식당 없음",
+    menuUrl: "https://www.dureraum.org/bccm/contents/contentsView.do?rbsIdx=31",
+    menuLabel: "공식 편의시설",
+    mapUrl: "https://map.kakao.com/link/by/walk/%EC%B6%9C%EB%B0%9C,35.1725,129.1313/%EB%8F%84%EC%B0%A9,35.1710365257136,129.127084511585",
+    menus: null
+  }
+];
+
+const DAY_BY_DATE = { "12/21": "mon", "12/22": "tue", "12/23": "wed", "12/24": "thu", "12/25": "fri" };
+const _now = new Date();
+const _todayStr = `${_now.getMonth() + 1}/${_now.getDate()}`;
+const _todayKey = DAY_BY_DATE[_todayStr] || "tue";
+DAYS.forEach(d => { d.today = (d.key === _todayKey && d.date === _todayStr); });
+let selectedDay = sessionStorage.getItem("centum_day") || _todayKey;
+let activeFilter = sessionStorage.getItem("centum_filter") || "default";
+
+function isFav(id) {
+  return localStorage.getItem("fav_" + id) === "1";
+}
+function toggleFav(id) {
+  if (isFav(id)) localStorage.removeItem("fav_" + id);
+  else localStorage.setItem("fav_" + id, "1");
+  render();
+}
+function hasText(r) {
+  return Boolean(r.menus) && Object.values(r.menus).some(v => Array.isArray(v) && v.length);
+}
+function renderDays() {
+  const strip = document.getElementById("dayStrip");
+  strip.innerHTML = DAYS.map(d => {
+    const cls = ["day-btn", d.key === selectedDay ? "active" : "", d.holiday ? "holiday" : ""].filter(Boolean).join(" ");
+    const sub = d.today ? "오늘" : (d.holiday ? "성탄절" : d.date);
+    return `<button class="${cls}" data-day="${d.key}" type="button">
+      <span class="dow">${d.dow}</span>
+      <span class="date">${sub}</span>
+    </button>`;
+  }).join("");
+  strip.querySelectorAll(".day-btn").forEach(btn => {
+    btn.onclick = () => {
+      selectedDay = btn.dataset.day;
+      sessionStorage.setItem("centum_day", selectedDay);
+      render();
+    };
+  });
+}
+
+function renderFilters() {
+  document.querySelectorAll("#filterRow .chip").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.filter === activeFilter);
+    btn.onclick = () => {
+      activeFilter = btn.dataset.filter;
+      sessionStorage.setItem("centum_filter", activeFilter);
+      render();
+    };
+  });
+}
+
+function listHtml(items) {
+  return `<ul class="menu-list">${items.map(i => `<li class="${i.m ? "main" : ""}">${i.t}</li>`).join("")}</ul>`;
+}
+
+function render() {
+  renderDays();
+  renderFilters();
+
+  const dayObj = DAYS.find(d => d.key === selectedDay) || DAYS[1];
+  const holidayBox = document.getElementById("holidayBox");
+  if (dayObj.holiday) {
+    holidayBox.innerHTML = `<div class="holiday-banner"><strong>${dayObj.label} · ${dayObj.holiday}</strong>대부분 구내식당이 휴무입니다. 방문 전 각 공식 채널에서 운영 여부를 꼭 확인하세요.</div>`;
+  } else {
+    holidayBox.innerHTML = "";
+  }
+
+  let list = [...RESTAURANTS];
+  if (activeFilter === "text") {
+    list = list.filter(r => hasText(r));
+  } else if (activeFilter === "fav") {
+    list = list.filter(r => isFav(r.id));
+  } else if (activeFilter === "price") {
+    list.sort((a, b) => (a.price == null ? 1 : 0) - (b.price == null ? 1 : 0) || (a.price || 0) - (b.price || 0) || a.walkMin - b.walkMin);
+  } else {
+    list.sort((a, b) => (isFav(b.id) ? 1 : 0) - (isFav(a.id) ? 1 : 0) || a.walkMin - b.walkMin);
+  }
+
+  const grid = document.getElementById("grid");
+  if (!list.length) {
+    grid.innerHTML = `<div class="card"><p class="menu-empty">아직 찜한 구내식당이 없습니다. 오른쪽 위 <strong>찜</strong> 버튼을 눌러 자주 가는 곳을 고정해 보세요.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(r => {
+    const fav = isFav(r.id);
+    const items = r.menus ? r.menus[selectedDay] : null;
+    const dayNote = r.dayNotes ? r.dayNotes[selectedDay] : null;
+    let menuHtml = "";
+
+    if (dayObj.holiday) {
+      menuHtml = `<div class="menu-box"><p class="menu-empty">${dayNote ? dayNote + " · 현장 공지 우선" : "공휴일(크리스마스) 휴무 표기 · 현장 공지 우선"}</p></div>`;
+    } else if (items && items.length) {
+      const title = r.dayTitles && r.dayTitles[selectedDay] ? `<div class="menu-title">${r.dayTitles[selectedDay]}</div>` : "";
+      let inner = title + listHtml(items);
+      if (r.dinner) {
+        const dItems = r.dinner[selectedDay];
+        if (dItems && dItems.length) {
+          inner += `<div class="dinner-block"><div class="dinner-label">석식 17:00–19:00 · 5,000원</div>${listHtml(dItems)}</div>`;
+        } else {
+          const dNote = (r.dinnerNotes && r.dinnerNotes[selectedDay]) || "석식 운영 없음";
+          inner += `<div class="dinner-block"><div class="dinner-label">석식 17:00–19:00 · 5,000원</div><p class="menu-empty">${dNote}</p></div>`;
+        }
+      }
+      if (r.extra) inner += `<p class="extra-line">${r.extra}</p>`;
+      menuHtml = `<div class="menu-box">${inner}</div>`;
+    } else if (r.menus) {
+      if (dayNote) {
+        menuHtml = `<div class="menu-box"><p class="menu-empty">${dayNote}</p></div>`;
+      } else {
+        menuHtml = `<div class="menu-box"><p class="menu-empty">이 날 식단은 아직 공개되지 않았습니다. 최신 확인: ${r.lastConfirmed}. ${r.note || ""}</p></div>`;
+      }
+    } else {
+      menuHtml = `<div class="menu-box"><p class="menu-empty">${r.note || ""}</p></div>`;
+    }
+
+    const walkTag = `<span class="tag good">${r.walkLabel}</span>`;
+    const statusTag = `<span class="tag ${r.status.cls}">${r.status.text}</span>`;
+
+    return `<article class="card">
+      <div class="card-top">
+        <div class="name-block">
+          <h2 class="r-name">${r.name}</h2>
+          <div class="r-sub">${r.building}</div>
+        </div>
+        <button class="fav-btn ${fav ? "on" : ""}" data-fav="${r.id}" type="button" aria-label="찜">${fav ? "찜됨" : "찜"}</button>
+      </div>
+      <div class="facts">
+        <span class="tag">${r.priceLabel}</span>
+        ${walkTag}
+        <span class="tag">${r.hours}</span>
+        ${statusTag}
+      </div>
+      ${menuHtml}
+      <p class="source-line">출처 · ${r.source}</p>
+      <p class="perk">${r.perk}</p>
+      <div class="actions">
+        <a class="btn-link" href="${r.mapUrl}" target="_blank" rel="noopener">길찾기</a>
+        <a class="btn-link primary" href="${r.menuUrl}" target="_blank" rel="noopener">${r.menuLabel}</a>
+      </div>
+    </article>`;
+  }).join("");
+
+  grid.querySelectorAll("[data-fav]").forEach(btn => {
+    btn.onclick = () => toggleFav(btn.dataset.fav);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
