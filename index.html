@@ -368,7 +368,7 @@ h1 {
   <header class="header">
     <div class="title-row">
       <h1>센텀 구내식당 식단표</h1>
-      <span class="meta">12.21(월) ~ 12.25(금) · 2026-12-22 12:00 수집</span>
+      <span class="meta">12.21(월) ~ 12.25(금) · 2026-12-23 11:00 수집</span>
     </div>
     <div class="meta">날짜를 눌러 요일별 식단을 비교하고, 자주 가는 곳은 찜해 두세요.</div>
   </header>
@@ -387,7 +387,7 @@ h1 {
 
   <section class="footer-card">
     <p>
-      <strong>확인 범위 안내</strong> · 영상산업센터·파티박스는 공식 주간 식단표(12/21~12/25), 해운대밥상·슈마우스·삼촌밥차·정담은 12/21~12/22 공식 게시분만 반영했습니다. 다와푸드 2곳은 적용일이 표기되지 않은 집계 식단입니다. KNN타워 구내식당은 가격(8,500원)만 현장 확인됐고 식단표는 미공개이며, 영화의전당은 공식 편의시설에 구내식당이 없습니다. 당일 메뉴·가격·휴무는 현장 공지가 우선입니다.
+      <strong>확인 범위 안내</strong> · 영상산업센터·파티박스는 공식 주간 식단표(12/21~12/25), 해운대밥상·슈마우스는 12/21~12/23 공식 게시분, 삼촌밥차·정담은 12/21~12/22 공식 게시분만 반영했습니다(12/23 게시분은 오전 11시 기준 미게시). 다와푸드 2곳은 적용일이 표기되지 않은 집계 식단입니다(12/23 10:00 갱신). KNN타워 구내식당은 가격(8,500원)만 현장 확인됐고 식단표는 미공개이며, 영화의전당은 공식 편의시설에 구내식당이 없습니다. 당일 메뉴·가격·휴무는 현장 공지가 우선입니다.
     </p>
     <div class="footer-actions">
       <a class="btn-link" href="https://centumlc.com/" target="_blank" rel="noopener">centumlc.com 전체 보기</a>
@@ -399,8 +399,8 @@ h1 {
 <script>
 const DAYS = [
   { key: "mon", dow: "월", date: "12/21", label: "12월 21일 (월)" },
-  { key: "tue", dow: "화", date: "12/22", label: "12월 22일 (화)", today: true },
-  { key: "wed", dow: "수", date: "12/23", label: "12월 23일 (수)" },
+  { key: "tue", dow: "화", date: "12/22", label: "12월 22일 (화)" },
+  { key: "wed", dow: "수", date: "12/23", label: "12월 23일 (수)", today: true },
   { key: "thu", dow: "목", date: "12/24", label: "12월 24일 (목)" },
   { key: "fri", dow: "금", date: "12/25", label: "12월 25일 (금)", holiday: "크리스마스 (공휴일)" }
 ];
@@ -419,10 +419,10 @@ const RESTAURANTS = [
     walkMin: 4,
     walkLabel: "도보 4분",
     status: { text: "적용일 미표기", cls: "warn" },
-    source: "센텀런치(centumlc.com) 주간 표 · 12/22 10:00 갱신 · 적용 날짜는 표기 없음",
+    source: "센텀런치(centumlc.com) 주간 표 · 12/23 10:00 갱신 · 적용 날짜는 표기 없음",
     perk: "디스펜서 탄산음료 무료 · 가장 늦게까지 영업",
     note: "이번 주 표는 있으나 적용 날짜가 표기되지 않은 집계 식단입니다. 현장 게시판 확인 권장.",
-    lastConfirmed: "12/22 수집",
+    lastConfirmed: "12/23 수집",
     menuUrl: "https://centumlc.com/",
     menuLabel: "공식 식단",
     mapUrl: "https://map.kakao.com/link/by/walk/%EC%B6%9C%EB%B0%9C,35.1725,129.1313/%EB%8F%84%EC%B0%A9,35.1730246551157,129.129851618128",
@@ -448,7 +448,7 @@ const RESTAURANTS = [
       ],
       thu: [
         { t: "감자된장국", m: true }, { t: "훈제오리숙주볶음", m: true }, { t: "비빔쫄면", m: false },
-        { t: "간장멸치볶음", m: false }, { t: "모듬피클지", m: false },
+        { t: "꽈리고추멸치볶음", m: false }, { t: "모듬피클지", m: false },
         { t: "백미밥", m: false }, { t: "나물", m: false }, { t: "김장김치", m: false },
         { t: "야채샐러드", m: false }, { t: "탄산음료", m: false }
       ],
@@ -466,10 +466,10 @@ const RESTAURANTS = [
     walkMin: 8,
     walkLabel: "도보 8분",
     status: { text: "주간 5일 확인", cls: "good" },
-    source: "카카오채널 파티박스 '12월 넷째주 메뉴입니다' (12/20 게시) · 적용 12/21~12/25",
+    source: "카카오채널 파티박스 '12월 넷째주 메뉴입니다' (12/19 게시) · 적용 12/21~12/25",
     perk: "외부인 이용 가능 명시 · 토요일 영업 · 계란후라이·한강라면 셀프",
     note: "공식 게시 이미지의 주간표를 그대로 옮겼습니다.",
-    lastConfirmed: "12/20 게시",
+    lastConfirmed: "12/19 게시",
     menuUrl: "https://pf.kakao.com/_DCpLK/115660895",
     menuLabel: "공식 식단",
     mapUrl: "https://map.kakao.com/link/by/walk/%EC%B6%9C%EB%B0%9C,35.1725,129.1313/%EB%8F%84%EC%B0%A9,35.1731656,129.12766",
@@ -574,10 +574,10 @@ const RESTAURANTS = [
     walkMin: 10,
     walkLabel: "도보 10분",
     status: { text: "적용일 미표기", cls: "warn" },
-    source: "센텀런치(centumlc.com) 주간 표 · 12/22 10:00 갱신 · 적용 날짜는 표기 없음",
+    source: "센텀런치(centumlc.com) 주간 표 · 12/23 10:00 갱신 · 적용 날짜는 표기 없음",
     perk: "탄산음료 4종 무료 · 7~8가지 반찬",
     note: "이번 주 표는 있으나 적용 날짜가 표기되지 않은 집계 식단입니다. 현장 게시판 확인 권장.",
-    lastConfirmed: "12/22 수집",
+    lastConfirmed: "12/23 수집",
     menuUrl: "https://centumlc.com/",
     menuLabel: "공식 식단",
     mapUrl: "https://map.kakao.com/link/by/walk/%EC%B6%9C%EB%B0%9C,35.1725,129.1313/%EB%8F%84%EC%B0%A9,35.1740782852492,129.126513499207",
@@ -620,12 +620,12 @@ const RESTAURANTS = [
     hours: "10:30–13:30 (평일)",
     walkMin: 12,
     walkLabel: "도보 12분",
-    status: { text: "12/21·12/22 확인", cls: "good" },
-    source: "네이버 플레이스 소식 (12/21·12/22 게시 · 당일 메뉴) · 12/23~ 미게시",
+    status: { text: "12/21~12/23 확인", cls: "good" },
+    source: "네이버 플레이스 소식 (12/21~12/23 게시 · 당일 메뉴) · 12/24~ 미게시",
     perk: "식권 10+1 이벤트(12/21~12/31: 10장→11장·30장→34장·50장→57장·100장→115장) · 건물 지하주차장 최초 30분 무료 · 주말·공휴일 휴무",
     extra: "반찬: 김치·샐러드·조림·무침·나물 등 다양한 반찬 / 상시 코너: 비빔밥·컵라면·멸치국수",
     note: "공식 플레이스 소식에 당일 메뉴만 게시됩니다.",
-    lastConfirmed: "12/22 게시",
+    lastConfirmed: "12/23 게시",
     menuUrl: "https://pcmap.place.naver.com/restaurant/3340010367/feed",
     menuLabel: "공식 소식",
     mapUrl: "https://map.kakao.com/link/by/walk/%EC%B6%9C%EB%B0%9C,35.1725,129.1313/%EB%8F%84%EC%B0%A9,35.1761561548515,129.12584611422",
@@ -640,7 +640,11 @@ const RESTAURANTS = [
         { t: "모닝빵 & 딸기잼", m: false },
         { t: "식혜·제주 감귤 오렌지주스·서귀포 귤·귤", m: false }
       ],
-      wed: null,
+      wed: [
+        { t: "닭볶음탕", m: true }, { t: "탕수육", m: true }, { t: "추억의 옛날 소세지", m: true },
+        { t: "한우소고기국", m: true },
+        { t: "식혜·감귤 주스·서귀포 감귤", m: false }
+      ],
       thu: null,
       fri: null
     }
@@ -655,11 +659,11 @@ const RESTAURANTS = [
     hours: "11:00–14:00",
     walkMin: 14,
     walkLabel: "도보 14분",
-    status: { text: "12/21·12/22 확인", cls: "good" },
-    source: "카카오채널 일일 칠판 메뉴 사진 (12/21·12/22 게시) · 12/23~ 미게시",
+    status: { text: "12/21~12/23 확인", cls: "good" },
+    source: "카카오채널 일일 칠판 메뉴 사진 (12/21~12/23 게시) · 12/24~ 미게시",
     perk: "계란후라이·보리차 무료 · 식권 10+1",
     note: "카카오채널에 하루 단위 칠판 사진만 올라옵니다.",
-    lastConfirmed: "12/22 게시",
+    lastConfirmed: "12/23 게시",
     menuUrl: "https://pf.kakao.com/_CiVis",
     menuLabel: "공식 채널",
     mapUrl: SKYBIZ_MAP,
@@ -674,7 +678,11 @@ const RESTAURANTS = [
         { t: "불어묵 꽈리조림", m: false }, { t: "부대찌개 라면", m: false }, { t: "도토리묵 무침", m: false },
         { t: "콩나물 / 김치 볶음", m: false }, { t: "배추김치", m: false }, { t: "Self 계란후라이 송송", m: false }
       ],
-      wed: null,
+      wed: [
+        { t: "소고기 해장국", m: true }, { t: "블랙 토시 카츠", m: true }, { t: "고추장 제육볶음", m: true },
+        { t: "볼로네이즈 스파게티", m: false }, { t: "두부 무조림", m: false }, { t: "멕시칸 샐러드", m: false },
+        { t: "양념 깻잎지", m: false }, { t: "배추김치", m: false }, { t: "Self 계란후라이 송송", m: false }
+      ],
       thu: null,
       fri: null
     }
