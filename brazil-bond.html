@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="브라질 국채(NTN-F 2037)를 원화로 투자할 때 금리·환율 변동에 따른 이표 수익, 채권가격 손익, 환차손익과 총손익을 계산하는 상담용 시뮬레이터">
+<title>브라질 국채 환율·금리·이표 시뮬레이터 | NTN-F 2037</title>
+<style>
+  :root{
+    --navy:#12263A;
+    --ink:#1b2430;
+    --muted:#5c6a79;
+    --line:#d5dbe2;
+    --line-soft:#e7ebf0;
+    --pos:#9e2b25;
+    --neg:#1d4e89;
+    --zero:#33404e;
+    --field:#ffffff;
+    --field-line:#c2cad3;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:#fff;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Segoe UI",Roboto,Arial,sans-serif;
+    font-size:16px;line-height:1.55;
+    word-break:keep-all;overflow-wrap:anywhere;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+  @media (min-width:880px){ .wrap{padding:0 32px} }
+
+  /* 상단 고정 결과 막대 */
+  .strip{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+  .strip-in{max-width:1080px;margin:0 auto;padding:0 16px;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  @media (min-width:880px){ .strip-in{padding:0 32px} }
+  .strip-t{font-size:13px;color:var(--muted);letter-spacing:.01em;white-space:nowrap}
+  .strip-v{font-size:17px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+  .strip-v em{font-style:normal;font-weight:600;font-size:14px;margin-left:8px}
+
+  /* 머리글 */
+  .masthead{padding:26px 0 18px;border-bottom:1px solid var(--navy)}
+  @media (min-width:880px){ .masthead{padding:40px 0 22px} }
+  .eyebrow{margin:0 0 10px;font-size:12.5px;letter-spacing:.06em;color:var(--muted)}
+  h1{margin:0 0 10px;font-size:clamp(22px,5.4vw,30px);line-height:1.3;letter-spacing:-.015em;color:var(--navy);font-weight:700}
+  .lede{margin:0;max-width:760px;font-size:14.5px;color:#3b4754}
+  @media (min-width:880px){ .lede{font-size:15.5px} }
+
+  /* 본문 2단 */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;padding-top:22px;padding-bottom:8px}
+  @media (min-width:900px){ .layout{grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:44px;padding-top:30px} }
+
+  h2{font-size:13px;letter-spacing:.08em;color:var(--navy);margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--navy);font-weight:700}
+  h3{font-size:14px;letter-spacing:.01em;color:var(--navy);margin:28px 0 8px;font-weight:700}
+  h3 small{font-weight:500;font-size:12px;color:var(--muted);margin-left:6px;letter-spacing:0}
+
+  /* 입력 필드 */
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  .field .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  label{font-size:13.5px;color:#2a3643;font-weight:600}
+  .control{display:flex;align-items:stretch;border:1px solid var(--field-line);border-radius:2px;background:var(--field);height:48px;overflow:hidden}
+  .control:focus-within{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
+  .control input{flex:1;min-width:0;border:0;outline:0;padding:0 12px;font-size:16px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;background:transparent;text-align:right}
+  .control .unit{display:flex;align-items:center;padding:0 12px 0 4px;font-size:13px;color:var(--muted);white-space:nowrap}
+  .control.nb{width:118px;flex:none}
+  .control.nb .unit{padding-right:10px}
+  .field > .control{width:100%}
+  input[type="range"]{display:block;width:100%;height:44px;margin:0;accent-color:var(--navy);background:transparent}
+  .hint{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+  .derived{margin:8px 0 0;padding:8px 10px;border-left:2px solid var(--navy);background:#f7f9fb;font-size:12.5px;color:#33404e;font-variant-numeric:tabular-nums}
+  .derived b{color:var(--navy);font-weight:700}
+  .subhead{font-size:13px;font-weight:700;color:var(--navy);margin:26px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--navy);letter-spacing:.08em}
+
+  /* 빠른 설정 버튼 */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .chip{min-height:44px;padding:0 13px;border:1px solid #9fb0c0;background:#fff;color:var(--navy);font-size:13.5px;font-weight:600;border-radius:2px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .chip:hover{border-color:var(--navy)}
+  .chip:active{background:var(--navy);color:#fff}
+  .chip.reset{border-color:var(--line);color:var(--muted);font-weight:500}
+
+  /* 결과 */
+  .verdict{margin:0;font-size:17px;line-height:1.5;color:#2a3643}
+  .verdict strong{font-size:clamp(24px,6.6vw,34px);font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin:0 2px;white-space:nowrap}
+  .verdict .pct{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .verdict-sub{margin:6px 0 0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  pos,.pos{color:var(--pos)}
+  .neg{color:var(--neg)}
+  .zero{color:var(--zero)}
+
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:20px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  @media (min-width:880px){ .facts{grid-template-columns:repeat(4,1fr)} }
+  .facts > div{padding:10px 10px 10px 0;border-bottom:1px solid var(--line-soft)}
+  @media (min-width:880px){ .facts > div{border-bottom:0;border-left:1px solid var(--line-soft);padding:12px 10px} .facts > div:first-child{border-left:0;padding-left:0} }
+  .facts > div:nth-child(odd){padding-left:0}
+  @media (min-width:880px){ .facts > div:nth-child(odd){padding-left:12px} .facts > div:first-child{padding-left:0} }
+  .facts dt{font-size:11.5px;color:var(--muted);letter-spacing:.02em;margin:0 0 2px}
+  .facts dd{margin:0;font-size:15px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+  .facts dd .delta{font-size:12px;font-weight:600;margin-left:4px}
+
+  /* 표 */
+  table.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
+  table.tbl th,table.tbl td{padding:10px 6px;border-bottom:1px solid var(--line-soft);vertical-align:top;text-align:left;font-size:13.5px}
+  table.tbl thead th{font-size:12px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);letter-spacing:.02em;padding-top:6px}
+  table.tbl tbody th{font-weight:600;color:#2a3643}
+  table.tbl .num{text-align:right;font-weight:600;white-space:nowrap}
+  table.tbl td small,table.tbl th small{font-weight:500;font-size:11.5px;color:var(--muted)}
+  table.tbl td.note{font-size:12px;color:var(--muted)}
+  table.breakdown col.c1{width:31%} table.breakdown col.c2{width:31%} table.breakdown col.c3{width:38%}
+  table.breakdown tr.total th,table.breakdown tr.total td{border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);font-weight:700;color:var(--navy);font-size:14.5px;padding-top:11px;padding-bottom:11px}
+  .fine{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
+  .warn{margin:10px 0 0;padding:8px 10px;border-left:2px solid var(--pos);background:#fbf6f5;font-size:12.5px;color:#6d2a22}
+
+  /* 민감도 표 */
+  table.sens th.corner{width:24%}
+  table.sens thead th{text-align:center;line-height:1.3}
+  table.sens thead th span{display:block;font-size:11px;color:var(--muted);font-weight:500}
+  table.sens tbody th{text-align:left;font-size:12.5px;line-height:1.3}
+  table.sens tbody th span{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+  table.sens td{text-align:center;padding:9px 4px;line-height:1.3}
+  table.sens td .v{display:block;font-size:14px;font-weight:700}
+  table.sens td .p{display:block;font-size:11.5px;font-weight:500;color:var(--muted)}
+  table.sens td.base{box-shadow:inset 0 0 0 1.5px var(--navy)}
+  table.sens td.base .p{color:var(--navy)}
+
+  /* 계산 근거 */
+  .notes{margin-top:34px}
+  .notes details{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .notes summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:52px;font-size:14px;font-weight:700;color:var(--navy)}
+  .notes summary::-webkit-details-marker{display:none}
+  .notes summary .mark{font-size:12px;color:var(--muted);font-weight:500}
+  .notes details[open] summary .mark::after{content:"접기"}
+  .notes summary .mark::after{content:"펼치기"}
+  .notes-body{padding:2px 0 22px}
+  .notes-body h4{margin:16px 0 6px;font-size:13px;color:var(--navy);letter-spacing:.04em}
+  .notes-body ul{margin:0;padding-left:16px;font-size:13px;color:#33404e;line-height:1.65}
+  .notes-body li{margin-bottom:3px}
+  .notes-body p{margin:6px 0 0;font-size:13px;color:#33404e}
+  .notes-body code{font-family:inherit;font-variant-numeric:tabular-nums;background:#f4f6f9;padding:0 4px;border-radius:2px;font-size:12.5px}
+  .checkline{margin-top:14px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  /* 푸터 */
+  .foot{margin-top:40px;padding:22px 0 44px;border-top:2px solid var(--navy);background:#fff}
+  .disclaimer{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--navy);line-height:1.5}
+  .foot .fine{margin:0 0 12px}
+  .sig{margin:0;font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+
+  @media print{ .strip{position:static} .chip{display:none} }
+</style>
+</head>
+<body>
+
+<div class="strip">
+  <div class="strip-in">
+    <span class="strip-t">브라질 국채 시뮬레이터 · 총손익</span>
+    <span class="strip-v" id="stripVal">+1,356만 원 <em>+13.56%</em></span>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">삼성증권 해운대금융센터 · 상담용 계산기 · 2026. 12. 24 기준</p>
+    <h1>브라질 국채 환율·금리·이표 시뮬레이터</h1>
+    <p class="lede">NTN-F 2037(헤알 표시, 연 10% 반기 이표)을 원화로 사서 0.5~10년 뒤 판다고 보고, 그 사이 금리와 환율이 바뀌면 손익이 어떻게 달라지는지 직접 넣어 보는 계산기입니다. 숫자를 바꾸면 결과가 바로 다시 계산됩니다.</p>
+  </div>
+</header>
+
+<main class="wrap layout">
+
+  <section class="col-input" aria-labelledby="h-input">
+    <h2 id="h-input">투자 조건</h2>
+
+    <div class="field">
+      <div class="row"><label for="in-principal">투자 원금</label></div>
+      <div class="control">
+        <input id="in-principal" type="text" inputmode="numeric" autocomplete="off" value="100,000,000" aria-describedby="hint-principal">
+        <span class="unit">원</span>
+      </div>
+      <p class="hint" id="hint-principal">원화로 넣는 금액</p>
+    </div>
+
+    <div class="field">
+      <div class="row"><label for="in-ux0">매수 USD/KRW</label></div>
+      <div class="control">
+        <input id="in-ux0" type="text" inputmode="decimal" autocomplete="off" value="1,335.4">
+        <span class="unit">원/달러</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="row"><label for="in-ub0">매수 USD/BRL</label></div>
+      <div class="control">
+        <input id="in-ub0" type="text" inputmode="decimal" autocomplete="off" value="5.6779">
+        <span class="unit">달러/헤알</span>
+      </div>
+      <p class="derived" id="dBuy">매수 원/헤알 = 1,335.4 ÷ 5.6779 = <b>235.19원</b></p>
+    </div>
+
+    <div class="field">
+      <div class="row">
+        <label for="in-y0">매수 만기수익률</label>
+        <div class="control nb"><input id="in-y0" type="text" inputmode="decimal" autocomplete="off" value="13.97"><span class="unit">%</span></div>
+      </div>
+      <input class="range" id="rg-y0" type="range" min="8" max="18" step="0.01" value="13.97" aria-label="매수 만기수익률 조절">
+      <p class="hint">브라질 국고채 10년물 기준 (2026-12-23)</p>
+    </div>
+
+    <div class="field">
+      <div class="row">
+        <label for="in-h">보유 기간</label>
+        <div class="control nb"><input id="in-h" type="text" inputmode="decimal" autocomplete="off" value="1"><span class="unit">년</span></div>
+      </div>
+      <input class="range" id="rg-h" type="range" min="0.5" max="10" step="0.5" value="1" aria-label="보유 기간 조절">
+      <p class="hint">0.5년 ~ 10년(만기 2037-01-01) · 반기 이표 <b id="hintCoupons">2</b>회</p>
+    </div>
+
+    <div class="field">
+      <div class="row"><label for="in-dur">수정 듀레이션</label></div>
+      <div class="control">
+        <input id="in-dur" type="text" inputmode="decimal" autocomplete="off" value="5.25">
+        <span class="unit">년</span>
+      </div>
+      <p class="hint" id="hint-dur">매수 시점 자동 계산 5.41년 · 지금 적용 4.98년(잔존 9년)</p>
+    </div>
+
+    <h2 class="subhead" id="h-scen">매도 시나리오</h2>
+
+    <div class="field">
+      <div class="row">
+        <label for="in-y1">매도 만기수익률</label>
+        <div class="control nb"><input id="in-y1" type="text" inputmode="decimal" autocomplete="off" value="13.97"><span class="unit">%</span></div>
+      </div>
+      <input class="range" id="rg-y1" type="range" min="8" max="18" step="0.01" value="13.97" aria-label="매도 만기수익률 조절">
+      <p class="hint" id="hint-dy">매수 대비 Δy 0.00%p</p>
+    </div>
+
+    <div class="field">
+      <div class="row"><label for="in-ux1">매도 USD/KRW</label></div>
+      <div class="control">
+        <input id="in-ux1" type="text" inputmode="decimal" autocomplete="off" value="1,335.4">
+        <span class="unit">원/달러</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="row"><label for="in-ub1">매도 USD/BRL</label></div>
+      <div class="control">
+        <input id="in-ub1" type="text" inputmode="decimal" autocomplete="off" value="5.6779">
+        <span class="unit">달러/헤알</span>
+      </div>
+      <p class="derived" id="dSell">매도 원/헤알 = 1,335.4 ÷ 5.6779 = <b>235.19원</b> (매수 대비 0.00%)</p>
+    </div>
+
+    <div class="chips" role="group" aria-label="빠른 설정">
+      <button type="button" class="chip" data-chip="y-1">금리 −1%p</button>
+      <button type="button" class="chip" data-chip="y+1">금리 +1%p</button>
+      <button type="button" class="chip" data-chip="ux+5">원/달러 +5%</button>
+      <button type="button" class="chip" data-chip="ux-5">원/달러 −5%</button>
+      <button type="button" class="chip" data-chip="ub+5">달러/헤알 +5%</button>
+      <button type="button" class="chip reset" data-chip="reset">초기값으로</button>
+    </div>
+  </section>
+
+  <section class="col-result" aria-labelledby="h-result">
+    <h2 id="h-result">결과</h2>
+
+    <p class="verdict" id="verdict" aria-live="polite" aria-atomic="true">1년 보유 후 매도하면 총손익 <strong class="pos">+1,356만 원</strong> <span class="pct pos">+13.56%</span></p>
+    <p class="verdict-sub" id="verdictSub">이표 +1,224만 · 채권가격 +132만 · 환차 0원</p>
+
+    <dl class="facts">
+      <div><dt>매수 원/헤알</dt><dd id="fR0">235.19원</dd></div>
+      <div><dt>매도 원/헤알</dt><dd id="fR1">235.19원 <span class="delta zero">0.00%</span></dd></div>
+      <div><dt>매수 채권 액면</dt><dd id="fFace">533,173헤알</dd></div>
+      <div><dt>매도 평가금액</dt><dd id="fEnd">1억 1,356만 원</dd></div>
+    </dl>
+
+    <h3>손익 내역</h3>
+    <table class="tbl breakdown" id="breakdown">
+      <caption style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">손익 내역</caption>
+      <colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
+      <thead>
+        <tr><th scope="col">항목</th><th scope="col" class="num">금액</th><th scope="col">비고</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">이표 수익 <small id="bCoupN">2회</small></th>
+          <td class="num pos" id="bCoup">+12,241,094원</td>
+          <td class="note">비과세</td>
+        </tr>
+        <tr>
+          <th scope="row">만기 접근 회수</th>
+          <td class="num pos" id="bCarry">+1,315,357원</td>
+          <td class="note" id="bCarryNote">할인 → 액면</td>
+        </tr>
+        <tr>
+          <th scope="row">금리 변동 손익</th>
+          <td class="num zero" id="bPrice">0원</td>
+          <td class="note" id="bPriceNote">Δy 0.00%p · 듀레이션 4.98년</td>
+        </tr>
+        <tr>
+          <th scope="row">환차손익</th>
+          <td class="num zero" id="bFx">0원</td>
+          <td class="note" id="bFxNote">원/헤알 0.00%</td>
+        </tr>
+        <tr class="total">
+          <th scope="row">총손익</th>
+          <td class="num pos" id="bTotal">+13,556,451원</td>
+          <td class="note" id="bRet" style="color:var(--pos);font-weight:700">+13.56%</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="fine" id="fineLine">총손익 = 환차손익 + (이표 + 만기 접근 회수 + 금리 변동 손익) × 매도 원/헤알. 연환산(복리) +13.56%</p>
+    <p class="warn" id="dyWarn" hidden></p>
+
+    <h3>금리 × 환율 민감도 <small>칸: 총손익(만원) · 수익률</small></h3>
+    <table class="tbl sens" id="sens">
+      <caption style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">금리와 환율 민감도</caption>
+      <thead><tr><th class="corner"></th><th></th><th></th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="fine">행은 매도 만기수익률(시나리오 ±1%p), 열은 매도 원/헤알(시나리오 ±5%). 가운데 칸이 지금 결과입니다.</p>
+    <p class="fine" id="sensNote" hidden></p>
+  </section>
+</main>
+
+<section class="wrap notes">
+  <details>
+    <summary><span>계산 근거와 가정</span><span class="mark"></span></summary>
+    <div class="notes-body">
+      <h4>기준 종목 · NTN-F 2037</h4>
+      <ul>
+        <li>Tesouro Prefixado com Juros Semestrais 2037 · 만기 2037-01-01 · 액면 1,000헤알</li>
+        <li>표면금리 연 10% · 반기 이표 1,000헤알당 48.81헤알 (1월 1일, 7월 1일)</li>
+        <li>2026-12-23 테수로 디레투 공시: 매수 13.91%(PU 851.43헤알) · 환매 14.03%(PU 845.37헤알). 경과이자가 포함된 가격입니다.</li>
+        <li>2026-12-24 시장: USD/KRW 1,335.4원 · USD/BRL 5.6779헤알 · 교차 원/헤알 235.2원(ECB 고시 236.1원) · 국고채 10년물 13.97%(12-23)</li>
+      </ul>
+
+      <h4>계산식</h4>
+      <ul>
+        <li>원/헤알 = USD/KRW ÷ USD/BRL (매수·매도 각각)</li>
+        <li>헤알 투자금 = 투자 원금 ÷ 매수 원/헤알</li>
+        <li>매수단가 = 이표·액면 현금흐름을 매수 만기수익률로 할인한 이론가격(경과이자 제외). 13.97% 기준 1,000헤알당 797.46헤알</li>
+        <li>이표 수익 = 매수 액면 × 48.81헤알 × (보유 기간 × 2회)</li>
+        <li>만기 접근 회수 = 매수 액면 × [잔존 만기 이론가(매수 수익률 기준) − 매수단가]</li>
+        <li>금리 변동 손익 = 잔존 만기 이론가 × [−수정듀레이션 × Δy + ½ × 컨벡시티 × Δy²], Δy = 매도 − 매수 만기수익률</li>
+        <li>수정듀레이션은 입력값(매수 시점 기준)을 잔존 듀레이션 비율로 줄여 적용합니다. 컨벡시티는 잔존 현금흐름으로 자동 계산합니다(13.97%·10년 기준 43.7년²).</li>
+        <li>환차손익 = 투자 원금 × (매도 원/헤알 ÷ 매수 원/헤알 − 1)</li>
+        <li>총손익 = 환차손익 + (이표 + 만기 접근 회수 + 금리 변동 손익) × 매도 원/헤알</li>
+      </ul>
+
+      <h4>단순화한 가정</h4>
+      <ul>
+        <li>이표는 반기마다 헤알 현금으로 받고 재투자하지 않습니다. 이표 재투자 수익(매수 수익률 가정)이 빠져 있어, 금리와 환율이 그대로면 보유 수익률이 매수 수익률(13.97%)보다 조금 낮게 나옵니다(1년 기준 13.56%).</li>
+        <li>매도는 이표 지급 직후, 경과이자 없이 체결한다고 가정합니다.</li>
+        <li>세금·수수료·환전 스프레드는 반영하지 않았습니다. 이자·매매차익·환차익은 비과세(한·브라질 조세조약 제11조 제3항 나목, 브라질법 11.312호, 개인·브라질 정부발행 채권 한정) 기준입니다.</li>
+        <li>듀레이션·컨벡시티 2차 근사입니다. 금리 ±1%p에서 이론가격 대비 0.2%p 이내이며, ±3%p를 넘으면 오차가 커집니다.</li>
+      </ul>
+
+      <p class="checkline" id="checkLine">검산: 정확 이론가격 기준 금리 변동 손익 0원(0.00%) · 근사 0원(0.00%)</p>
+    </div>
+  </details>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="disclaimer">교육·상담 시뮬레이션 참고용 근사치 · 실제 주문 호가·수수료·경과이자는 삼성증권 창구 기준 별도 확인</p>
+    <p class="fine">본 계산기는 투자 권유가 아닙니다. 시장 금리·환율·브라질 국채 호가가 바뀌면 실제 손익은 달라집니다. 테수로 디레투 호가는 2026-12-23, 환율·금리는 2026-12-24 기준 참고값입니다.</p>
+    <p class="sig">삼성증권 해운대금융센터 · 김평구 팀장</p>
+  </div>
+</footer>
+
+<noscript><p class="wrap fine">이 계산기는 자바스크립트가 켜져 있어야 계산됩니다.</p></noscript>
+
+<script>
+(function(){
+  'use strict';
+
+  var FACE = 1000;
+  var COUPON = FACE * (Math.sqrt(1.10) - 1);   // 48.8088… 헤알
+  var T0 = 10;                                   // 잔존 만기(년)
+  var DEF = {
+    principal: 100000000,
+    usdkrw0: 1335.4,
+    usdbrl0: 5.6779,
+    y0: 13.97,
+    h: 1,
+    dur: 5.25,
+    y1: 13.97,
+    usdkrw1: 1335.4,
+    usdbrl1: 5.6779
+  };
+  var S = {};
+  Object.keys(DEF).forEach(function(k){ S[k] = DEF[k]; });
+
+  /* ---------- 채권 계산 ---------- */
+  function price(y, T){
+    if (T <= 1e-9) return FACE;
+    var n = Math.round(T * 2), p = 0, k, cf;
+    for (k = 1; k <= n; k++){
+      cf = COUPON + (k === n ? FACE : 0);
+      p += cf / Math.pow(1 + y, k / 2);
+    }
+    return p;
+  }
+  function risk(y, T){
+    if (T <= 1e-9) return { P: FACE, mac: 0, dmod: 0, conv: 0 };
+    var n = Math.round(T * 2), P = 0, w = 0, c = 0, k, t, cf, pv;
+    for (k = 1; k <= n; k++){
+      t = k / 2;
+      cf = COUPON + (k === n ? FACE : 0);
+      pv = cf / Math.pow(1 + y, t);
+      P += pv; w += t * pv; c += t * (t + 1) * pv / Math.pow(1 + y, 2);
+    }
+    var mac = w / P;
+    return { P: P, mac: mac, dmod: mac / (1 + y), conv: c / P };
+  }
+  function compute(s){
+    var y0 = s.y0 / 100, y1 = s.y1 / 100;
+    var r0 = s.usdkrw0 / s.usdbrl0;
+    var r1 = s.usdkrw1 / s.usdbrl1;
+    var B0 = s.principal / r0;                       // 매수 헤알 금액
+    var P0 = price(y0, T0);                          // 매수 이론단가(1,000헤알당)
+    var units = B0 / P0 * 1000;                      // 매수 액면 합계(헤알)
+    var nC = Math.max(0, Math.round(s.h * 2));       // 반기 이표 횟수
+    var couponBRL = units / 1000 * COUPON * nC;
+    var T1 = Math.max(0, T0 - s.h);                  // 매도 시점 잔존 만기
+    var PR = price(y0, T1);                          // 금리 불변 기준가
+    var carryBRL = units / 1000 * (PR - P0);
+    var rk0 = risk(y0, T0), rk1 = risk(y0, T1);
+    var dEff = rk0.dmod > 1e-9 ? s.dur * rk1.dmod / rk0.dmod : 0;
+    var dy = y1 - y0;
+    var pret = -dEff * dy + 0.5 * rk1.conv * dy * dy;  // 가격 변동률(근사)
+    var dPriceBRL = units / 1000 * PR * pret;
+
+    var couponKRW = couponBRL * r1;
+    var carryKRW = carryBRL * r1;
+    var dPriceKRW = dPriceBRL * r1;
+    var fxKRW = B0 * (r1 - r0);
+    var totalKRW = fxKRW + couponKRW + carryKRW + dPriceKRW;
+    var endKRW = s.principal + totalKRW;
+    var retPct = s.principal > 0 ? totalKRW / s.principal * 100 : 0;
+    var ratio = 1 + totalKRW / s.principal;
+    var annPct = (ratio > 0 && s.h > 0) ? (Math.pow(ratio, 1 / s.h) - 1) * 100 : null;
+
+    var exactPrice = price(y1, T1);
+    var exactRetPct = PR > 0 ? (exactPrice / PR - 1) * 100 : 0;
+    var exactKRW = units / 1000 * (exactPrice - PR) * r1;
+
+    return {
+      y0: y0, y1: y1, r0: r0, r1: r1, B0: B0, P0: P0, units: units, nC: nC,
+      couponBRL: couponBRL, couponKRW: couponKRW, T1: T1, PR: PR,
+      carryBRL: carryBRL, carryKRW: carryKRW, dEff: dEff,
+      dmod0: rk0.dmod, dmod1: rk1.dmod, conv: rk1.conv,
+      dy: dy, pret: pret, dPriceBRL: dPriceBRL, dPriceKRW: dPriceKRW,
+      fxKRW: fxKRW, totalKRW: totalKRW, endKRW: endKRW, retPct: retPct, annPct: annPct,
+      exactPrice: exactPrice, exactRetPct: exactRetPct, exactKRW: exactKRW,
+      r1Chg: (r1 / r0 - 1) * 100
+    };
+  }
+
+  /* ---------- 숫자 서식 ---------- */
+  var MINUS = '\u2212';
+  function nf(v, d){
+    d = (d === undefined) ? 0 : d;
+    return v.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function signed(n, digits){
+    var a = Math.abs(n);
+    var s = nf(a, digits);
+    if (n > 0) return '+' + s;
+    if (n < 0) return MINUS + s;
+    return s;
+  }
+  function wonFull(n){
+    var r = Math.round(n);
+    return (r < 0 ? MINUS : '') + nf(Math.abs(r)) + '원';
+  }
+  function wonShort(n){
+    var a = Math.abs(n), out;
+    if (a >= 1e8){
+      var eok = Math.floor(a / 1e8), man = Math.round((a - eok * 1e8) / 1e4);
+      out = (man > 0 ? nf(eok) + '억 ' + nf(man) + '만 원' : nf(eok) + '억 원');
+    } else if (a >= 1e4){
+      out = nf(Math.round(a / 1e4)) + '만 원';
+    } else {
+      out = nf(Math.round(a)) + '원';
+    }
+    return (n < 0 ? MINUS : '') + out;
+  }
+  function manSigned(n){
+    var a = Math.abs(n);
+    if (a < 5000) return '0원';
+    return signed(Math.round(n / 1e4)) + '만';
+  }
+  function pctSigned(x, d){
+    d = (d === undefined) ? 2 : d;
+    if (!isFinite(x)) return '—';
+    var a = Math.abs(x).toFixed(d);
+    if (x > 0) return '+' + a + '%';
+    if (x < 0) return MINUS + a + '%';
+    return a + '%';
+  }
+  function signCls(n){ return n > 0.5 ? 'pos' : (n < -0.5 ? 'neg' : 'zero'); }
+  function trimNum(v, d){
+    var s = v.toLocaleString('ko-KR', { minimumFractionDigits: 0, maximumFractionDigits: d });
+    return s;
+  }
+
+  /* ---------- 입력 → 상태 ---------- */
+  function parseNum(str){
+    if (str === null || str === undefined) return NaN;
+    var t = String(str).replace(/,/g, '').replace(/\s/g, '').replace(MINUS, '-').replace(/−/g, '-');
+    if (t === '' || t === '-' || t === '.') return NaN;
+    var v = Number(t);
+    return isFinite(v) ? v : NaN;
+  }
+
+  var NUMDEF = {
+    principal: { id: 'in-principal', d: 0 },
+    usdkrw0:   { id: 'in-ux0', d: 2 },
+    usdbrl0:   { id: 'in-ub0', d: 4 },
+    y0:        { id: 'in-y0', d: 2 },
+    h:         { id: 'in-h', d: 1 },
+    dur:       { id: 'in-dur', d: 2 },
+    y1:        { id: 'in-y1', d: 2 },
+    usdkrw1:   { id: 'in-ux1', d: 2 },
+    usdbrl1:   { id: 'in-ub1', d: 4 }
+  };
+  var RANGES = { y0: 'rg-y0', h: 'rg-h', y1: 'rg-y1' };
+  var CLAMP = {
+    principal: [0, 1e13], usdkrw0: [1, 1e5], usdbrl0: [0.1, 1e4],
+    y0: [0.1, 60], h: [0.5, 10], dur: [0, 20], y1: [0.1, 60],
+    usdkrw1: [1, 1e5], usdbrl1: [0.1, 1e4]
+  };
+
+  function fmtField(key, v){
+    if (key === 'h') return (Math.round(v * 2) / 2 === Math.round(v) ? String(Math.round(v)) : v.toFixed(1));
+    if (key === 'principal') return nf(Math.round(v), 0);
+    return nf(v, NUMDEF[key].d);
+  }
+  function clampState(){
+    Object.keys(CLAMP).forEach(function(k){
+      var c = CLAMP[k];
+      if (!(S[k] >= c[0])) S[k] = c[0];
+      if (S[k] > c[1]) S[k] = c[1];
+    });
+    S.h = Math.round(S.h * 2) / 2;
+  }
+  function writeField(key){
+    var el = document.getElementById(NUMDEF[key].id);
+    if (document.activeElement !== el) el.value = fmtField(key, S[key]);
+    if (RANGES[key]){
+      var rg = document.getElementById(RANGES[key]);
+      rg.value = S[key];
+    }
+  }
+
+  Object.keys(NUMDEF).forEach(function(key){
+    var el = document.getElementById(NUMDEF[key].id);
+    el.addEventListener('input', function(){
+      var v = parseNum(el.value);
+      if (isNaN(v)) return;
+      S[key] = v;
+      clampState();
+      if (RANGES[key]) document.getElementById(RANGES[key]).value = S[key];
+      render();
+    });
+    el.addEventListener('blur', function(){ writeField(key); render(); });
+    el.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') el.blur(); });
+  });
+  Object.keys(RANGES).forEach(function(key){
+    var rg = document.getElementById(RANGES[key]);
+    rg.addEventListener('input', function(){
+      S[key] = Number(rg.value);
+      clampState();
+      writeField(key);
+      render();
+    });
+  });
+
+  /* ---------- 빠른 설정 ---------- */
+  document.querySelectorAll('.chip').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var c = btn.getAttribute('data-chip');
+      if (c === 'reset'){ Object.keys(DEF).forEach(function(k){ S[k] = DEF[k]; }); }
+      else if (c === 'y-1'){ S.y1 = Math.max(0.1, Math.round((S.y0 - 1) * 100) / 100); }
+      else if (c === 'y+1'){ S.y1 = Math.round((S.y0 + 1) * 100) / 100; }
+      else if (c === 'ux+5'){ S.usdkrw1 = Math.round(S.usdkrw1 * 1.05 * 100) / 100; }
+      else if (c === 'ux-5'){ S.usdkrw1 = Math.round(S.usdkrw1 * 0.95 * 100) / 100; }
+      else if (c === 'ub+5'){ S.usdbrl1 = Math.round(S.usdbrl1 * 1.05 * 10000) / 10000; }
+      clampState();
+      Object.keys(NUMDEF).forEach(writeField);
+      render();
+    });
+  });
+
+  /* ---------- 화면 갱신 ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+
+  function render(){
+    var R = compute(S);
+    var cls = signCls(R.totalKRW);
+    var hTxt = (S.h % 1 === 0 ? S.h.toFixed(0) : S.h.toFixed(1)) + '년';
+
+    // 상단 막대
+    $('stripVal').innerHTML = '<span class="' + cls + '" style="color:inherit">' + (R.totalKRW < 0 ? MINUS : (R.totalKRW > 0 ? '+' : '')) + wonShort(Math.abs(R.totalKRW)) + '</span> <em class="' + cls + '">' + pctSigned(R.retPct) + '</em>';
+    $('stripVal').setAttribute('data-total', Math.round(R.totalKRW));
+    $('stripVal').setAttribute('data-ret', R.retPct.toFixed(4));
+
+    // 결론 문장
+    $('verdict').innerHTML = hTxt + ' 보유 후 매도하면 총손익 <strong class="' + cls + '">' + signed(Math.round(R.totalKRW / 1e4)) .replace('원','') + '만 원</strong> <span class="pct ' + cls + '">' + pctSigned(R.retPct) + '</span>';
+    if (Math.abs(R.totalKRW) < 10000){
+      $('verdict').innerHTML = hTxt + ' 보유 후 매도하면 총손익 <strong class="' + cls + '">' + signed(Math.round(R.totalKRW)) + '원</strong> <span class="pct ' + cls + '">' + pctSigned(R.retPct) + '</span>';
+    }
+    $('verdictSub').textContent = '이표 ' + manSigned(R.couponKRW) + ' · 채권가격 ' + manSigned(R.carryKRW + R.dPriceKRW) + ' · 환차 ' + manSigned(R.fxKRW);
+
+    // 핵심 수치
+    $('fR0').textContent = nf(R.r0, 2) + '원';
+    $('fR1').innerHTML = nf(R.r1, 2) + '원 <span class="delta ' + signCls(R.r1Chg) + '">' + pctSigned(R.r1Chg) + '</span>';
+    $('fFace').textContent = nf(Math.round(R.units)) + '헤알';
+    $('fEnd').textContent = wonShort(R.endKRW);
+
+    // 파생 안내
+    $('dBuy').innerHTML = '매수 원/헤알 = ' + trimNum(S.usdkrw0, 2) + ' ÷ ' + trimNum(S.usdbrl0, 4) + ' = <b>' + nf(R.r0, 2) + '원</b>';
+    $('dSell').innerHTML = '매도 원/헤알 = ' + trimNum(S.usdkrw1, 2) + ' ÷ ' + trimNum(S.usdbrl1, 4) + ' = <b>' + nf(R.r1, 2) + '원</b> (매수 대비 ' + pctSigned(R.r1Chg) + ')';
+    $('hint-dur').textContent = '매수 시점 자동 계산 ' + nf(R.dmod0, 2) + '년 · 지금 적용 ' + nf(R.dEff, 2) + '년(잔존 ' + nf(R.T1, 1) + '년)';
+    $('hintCoupons').textContent = String(R.nC);
+    $('hint-dy').textContent = '매수 대비 Δy ' + pctSigned(R.dy * 100).replace('%', '%p');
+
+    // 손익 내역
+    $('bCoupN').textContent = R.nC + '회';
+    $('bCoup').textContent = signed(Math.round(R.couponKRW)) + '원';
+    $('bCoup').className = 'num ' + signCls(R.couponKRW);
+    $('bCarry').textContent = signed(Math.round(R.carryKRW)) + '원';
+    $('bCarry').className = 'num ' + signCls(R.carryKRW);
+    $('bCarryNote').textContent = R.T1 <= 1e-9 ? '액면 상환' : '할인 → 액면';
+    $('bPrice').textContent = signed(Math.round(R.dPriceKRW)) + '원';
+    $('bPrice').className = 'num ' + signCls(R.dPriceKRW);
+    $('bPriceNote').textContent = 'Δy ' + pctSigned(R.dy * 100).replace('%', '%p') + ' · 듀레이션 ' + nf(R.dEff, 2) + '년';
+    $('bFx').textContent = signed(Math.round(R.fxKRW)) + '원';
+    $('bFx').className = 'num ' + signCls(R.fxKRW);
+    $('bFxNote').textContent = '원/헤알 ' + pctSigned(R.r1Chg);
+    $('bTotal').textContent = signed(Math.round(R.totalKRW)) + '원';
+    $('bTotal').className = 'num ' + cls;
+    $('bRet').textContent = pctSigned(R.retPct);
+    $('bRet').style.color = cls === 'pos' ? 'var(--pos)' : (cls === 'neg' ? 'var(--neg)' : 'var(--navy)');
+    $('bRet').setAttribute('data-total', Math.round(R.totalKRW));
+    $('bRet').setAttribute('data-ret', R.retPct.toFixed(4));
+
+    $('fineLine').textContent = '총손익 = 환차손익 + (이표 + 만기 접근 회수 + 금리 변동 손익) × 매도 원/헤알 · 연환산(복리) ' + (R.annPct === null ? '—' : pctSigned(R.annPct)) + ' · 이표 재투자 수익은 반영하지 않았습니다.';
+
+    // 경고(Δy 3%p 초과)
+    var warn = $('dyWarn');
+    if (Math.abs(R.dy) > 0.03){
+      warn.hidden = false;
+      warn.textContent = '금리 변동이 ' + Math.abs(R.dy * 100).toFixed(2) + '%p로 커서 듀레이션 근사의 오차가 커집니다. 정확 이론가격 기준 가격 변동은 ' + pctSigned(R.exactRetPct) + '(근사 ' + pctSigned(R.pret * 100) + ')입니다.';
+    } else {
+      warn.hidden = true;
+    }
+
+    // 검산
+    $('checkLine').textContent = '검산: 정확 이론가격 기준 금리 변동 손익 ' + signed(Math.round(R.exactKRW)) + '원(' + pctSigned(R.exactRetPct) + ') · 근사 ' + signed(Math.round(R.dPriceKRW)) + '원(' + pctSigned(R.pret * 100) + ') · 매수단가 ' + nf(R.P0, 2) + '헤알 · 매도 기준가 ' + nf(R.PR, 2) + '헤알';
+
+    renderSens(R);
+  }
+
+  function renderSens(R){
+    var tbl = $('sens');
+    var thead = tbl.querySelector('thead tr');
+    var tbody = tbl.querySelector('tbody');
+    var mults = [{m: 0.95, lab: MINUS + '5%'}, {m: 1, lab: '기준'}, {m: 1.05, lab: '+5%'}];
+    var offs = [-1, 0, 1];
+
+    var hh = '<th class="corner" scope="col"><span class="sr"></span></th>';
+    // 첫 머리칸: 축 설명
+    hh = '<th class="corner" scope="col">금리 ↓<span>원/헤알 →</span></th>';
+    mults.forEach(function(mm){
+      var rr = (S.usdkrw1 * mm.m) / S.usdbrl1;
+      hh += '<th scope="col">' + nf(rr, 1) + '원<span>' + mm.lab + '</span></th>';
+    });
+    thead.innerHTML = hh;
+
+    var html = '';
+    offs.forEach(function(off){
+      var yy = Math.min(60, Math.max(0.1, Math.round((S.y1 + off) * 100) / 100));
+      var lab = off === 0 ? '시나리오' : (off > 0 ? '+1%p' : MINUS + '1%p');
+      html += '<tr><th scope="row">' + yy.toFixed(2) + '%<span>' + lab + '</span></th>';
+      mults.forEach(function(mm){
+        var st = Object.assign({}, S, { y1: yy, usdkrw1: S.usdkrw1 * mm.m });
+        var rr = compute(st);
+        var v = Math.round(rr.totalKRW / 1e4);
+        var c = signCls(rr.totalKRW);
+        html += '<td class="' + c + (off === 0 && mm.m === 1 ? ' base' : '') + '" data-total="' + Math.round(rr.totalKRW) + '" data-ret="' + rr.retPct.toFixed(4) + '"><span class="v">' + signed(v) + '</span><span class="p">' + pctSigned(rr.retPct, 1) + '</span></td>';
+      });
+      html += '</tr>';
+    });
+    tbody.innerHTML = html;
+
+    var sn = $('sensNote');
+    if (R.T1 <= 1e-9){
+      sn.hidden = false;
+      sn.textContent = '만기까지 보유(10년)라면 금리 변동과 무관하게 액면 1,000헤알을 상환하므로 행별 차이가 없습니다.';
+    } else {
+      sn.hidden = true;
+    }
+  }
+
+  /* ---------- 초기화 ---------- */
+  Object.keys(NUMDEF).forEach(writeField);
+  render();
+
+  window.BRZ = { compute: compute, price: price, risk: risk, state: S, defaults: DEF, COUPON: COUPON };
+})();
+</script>
+</body>
+</html>
