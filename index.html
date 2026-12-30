@@ -368,7 +368,7 @@ h1 {
   <header class="header">
     <div class="title-row">
       <h1>센텀 구내식당 식단표</h1>
-      <span class="meta">12.28(월) ~ 1.1(금) · 2026-12-29 11:00 수집</span>
+      <span class="meta">12.28(월) ~ 1.1(금) · 2026-12-30 11:00 수집</span>
     </div>
     <div class="meta">날짜를 눌러 요일별 식단을 비교하고, 자주 가는 곳은 찜해 두세요.</div>
   </header>
@@ -387,7 +387,7 @@ h1 {
 
   <section class="footer-card">
     <p>
-      <strong>확인 범위 안내</strong> · 영상산업센터·파티박스는 공식 주간 식단표(12/28~1/1, 1/1 신정 제외), 다와푸드 2곳은 공식 네이버 블로그 '이번주 메뉴'(12/28~1/1, 1/1 신정 제외), 해운대밥상·슈마우스·삼촌밥차·정담은 12/29 당일 공식 게시분만 반영했습니다. KNN타워 구내식당은 가격(8,500원)만 현장 확인됐고 식단표는 미공개이며, 영화의전당은 공식 편의시설에 구내식당이 없습니다. 당일 메뉴·가격·휴무는 현장 공지가 우선입니다.
+      <strong>확인 범위 안내</strong> · 영상산업센터·파티박스는 공식 주간 식단표(12/28~1/1, 1/1 신정 제외), 다와푸드 2곳은 공식 네이버 블로그 '이번주 메뉴'(12/28~1/1, 1/1 신정 제외), 해운대밥상·슈마우스·삼촌밥차는 12/30 당일 공식 게시분을 반영했고, 정담식당은 12/30 10:50 기준 새 게시물이 없어 미게시로 두었습니다. KNN타워 구내식당은 가격(8,500원)만 현장 확인됐고 식단표는 미공개이며, 영화의전당은 공식 편의시설에 구내식당이 없습니다. 당일 메뉴·가격·휴무는 현장 공지가 우선입니다.
     </p>
     <div class="footer-actions">
       <a class="btn-link" href="https://centumlc.com/" target="_blank" rel="noopener">centumlc.com 전체 보기</a>
@@ -620,12 +620,12 @@ const RESTAURANTS = [
     hours: "10:30–13:30 (평일)",
     walkMin: 12,
     walkLabel: "도보 12분",
-    status: { text: "12/29 확인", cls: "good" },
-    source: "네이버 플레이스 소식 '알림 12월 29일 오늘의 메뉴 !!' (12/29 게시 · 당일 메뉴)",
+    status: { text: "12/30 확인", cls: "good" },
+    source: "네이버 플레이스 소식 '알림 12월 30일 오늘의 메뉴 !!' (12/30 게시 · 당일 메뉴)",
     perk: "식권 10+1 이벤트(12/21~12/31: 10장→11장·30장→34장·50장→57장·100장→115장) · 건물 지하주차장 최초 30분 무료 · 주말·공휴일 휴무",
     extra: "반찬: 김치·샐러드·조림·무침·나물 등 다양한 반찬 / 상시 코너: 비빔밥·컵라면·멸치국수",
     note: "공식 플레이스 소식에 당일 메뉴만 게시됩니다.",
-    lastConfirmed: "12/29 게시",
+    lastConfirmed: "12/30 게시",
     menuUrl: "https://pcmap.place.naver.com/restaurant/3340010367/feed",
     menuLabel: "공식 소식",
     mapUrl: "https://map.kakao.com/link/by/walk/%EC%B6%9C%EB%B0%9C,35.1725,129.1313/%EB%8F%84%EC%B0%A9,35.1761561548515,129.12584611422",
@@ -639,7 +639,10 @@ const RESTAURANTS = [
         { t: "연근샐러드", m: true }, { t: "한우 소고기 미역국", m: true },
         { t: "식혜·배쥬스", m: false }, { t: "서귀포 감귤", m: false }
       ],
-      wed: null,
+      wed: [
+        { t: "함박스테이크", m: true }, { t: "두부계란구이", m: true }, { t: "비엔나볶음", m: true },
+        { t: "모닝빵 & 딸기잼", m: true }, { t: "식혜·감귤주스", m: false }, { t: "서귀포 감귤", m: false }
+      ],
       thu: null,
       fri: null
     }
@@ -654,11 +657,11 @@ const RESTAURANTS = [
     hours: "11:00–14:00",
     walkMin: 14,
     walkLabel: "도보 14분",
-    status: { text: "12/29 확인", cls: "good" },
-    source: "카카오채널 일일 칠판 메뉴 사진 (12/29 10:27 게시)",
+    status: { text: "12/30 확인", cls: "good" },
+    source: "카카오채널 일일 칠판 메뉴 사진 (12/30 10:31 게시)",
     perk: "계란후라이·보리차 무료 · 식권 10+1",
     note: "카카오채널에 하루 단위 칠판 사진만 올라옵니다.",
-    lastConfirmed: "12/29 게시",
+    lastConfirmed: "12/30 게시",
     menuUrl: "https://pf.kakao.com/_CiVis",
     menuLabel: "공식 채널",
     mapUrl: SKYBIZ_MAP,
@@ -673,7 +676,11 @@ const RESTAURANTS = [
         { t: "중화 짜장면", m: true }, { t: "모듬 야채구이", m: false }, { t: "크래미 콩나물 생채", m: false },
         { t: "견과류 콩조림", m: false }, { t: "배추 김치", m: false }, { t: "Self 계란후라이 송송", m: false }
       ],
-      wed: null,
+      wed: [
+        { t: "소고기 해장국", m: true }, { t: "후라이드치킨 & 양념", m: true }, { t: "깐풍 꽃게 만두", m: true },
+        { t: "한식 잡채", m: true }, { t: "포장 마차 우동", m: false }, { t: "참나물 무침", m: false },
+        { t: "양배추 SLD", m: false }, { t: "깍두기", m: false }, { t: "Self 계란후라이 송송", m: false }
+      ],
       thu: null,
       fri: null
     }
@@ -688,15 +695,15 @@ const RESTAURANTS = [
     hours: "11:00–14:00",
     walkMin: 14,
     walkLabel: "도보 14분",
-    status: { text: "12/29 확인", cls: "good" },
-    source: "인스타그램 @jnjskybiz 게시물 Dhg5ev1vTDu (12/29 10:29 게시 · '한국인의 밥상')",
+    status: { text: "12/30 확인", cls: "good" },
+    source: "인스타그램 @jnjskybiz 게시물 DhjdkEOvifh (12/30 10:30경 게시 · '한국인의 밥상')",
     perk: "매일·매주 다른 한 가지 다이닝 메뉴 (제이앤제이 스카이비즈점)",
     note: "인스타그램 텍스트 이미지로 메뉴를 게시합니다. 게시일 저녁~밤에 다음 날 메뉴가 올라오는 경우가 있어 게시일과 적용일을 함께 확인합니다.",
-    lastConfirmed: "12/29 게시",
+    lastConfirmed: "12/30 게시",
     menuUrl: "https://www.instagram.com/jnjskybiz/",
     menuLabel: "공식 인스타",
     mapUrl: SKYBIZ_MAP,
-    dayTitles: { mon: "한국인의 밥상", tue: "한국인의 밥상" },
+    dayTitles: { mon: "한국인의 밥상", tue: "한국인의 밥상", wed: "한국인의 밥상" },
     menus: {
       mon: [
         { t: "봄동비빔밥&달래장", m: true }, { t: "매콤불고기", m: true },
@@ -708,7 +715,11 @@ const RESTAURANTS = [
         { t: "모듬야채버터구이", m: false }, { t: "두부황태콩나물국", m: false }, { t: "배추된장무침", m: false },
         { t: "샐러드", m: false }, { t: "깍두기", m: false }
       ],
-      wed: null,
+      wed: [
+        { t: "돼지목살바베큐", m: true }, { t: "매콤야채쫄면", m: true }, { t: "냉채족발", m: true },
+        { t: "고구마튀김", m: false }, { t: "김치어묵탕", m: false }, { t: "숙주나물", m: false },
+        { t: "샐러드", m: false }, { t: "깍두기", m: false }
+      ],
       thu: null,
       fri: null
     }
@@ -723,11 +734,11 @@ const RESTAURANTS = [
     hours: "11:00–14:00",
     walkMin: 14,
     walkLabel: "도보 14분",
-    status: { text: "12/29 확인", cls: "good" },
-    source: "카카오채널 12/29 10:31 게시 메뉴 영상(썸네일) · 12/29 확인",
+    status: { text: "12/30 미게시", cls: "warn" },
+    source: "12/30 10:50 기준 카카오채널·인스타그램 새 게시물 없음 (최신: 12/29 10:31 카카오 메뉴 영상)",
     perk: "추가요금 없이 셀프 계란후라이·라면 · 저녁 18:00~21:00(11월 한정)",
     note: "하루 단위 메뉴 이미지·영상을 게시합니다. 12/29 영상 썸네일에는 대표 4개 메뉴만 표기돼 있습니다.",
-    lastConfirmed: "12/29 게시",
+    lastConfirmed: "12/30 10:50 기준 미게시 (최신 12/29)",
     menuUrl: "https://pf.kakao.com/_vKxgdn",
     menuLabel: "공식 채널",
     mapUrl: SKYBIZ_MAP,
